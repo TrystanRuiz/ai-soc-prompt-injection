@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
-$node = Join-Path $PSScriptRoot 'wazuh-docker\single-node'
-$stack = @('compose','-p','ai-soc','-f',"$node\docker-compose.yml",'-f',"$node\docker-compose.override.yml")
+$root = Split-Path -Parent $PSScriptRoot
+$node = Join-Path $root 'wazuh-docker\single-node'
+$stack = @('compose','-p','ai-soc','-f',"$node\docker-compose.yml",'-f',"$PSScriptRoot\docker-compose.override.yml")
 $lab = @('compose','-p','ai-soc-lab','-f',"$PSScriptRoot\compose.lab.yml")
 
 function Invoke-Docker {
@@ -39,7 +40,7 @@ Invoke-Docker @stack exec -T wazuh.manager /var/ossec/framework/python/bin/pytho
 
 $configPath = Join-Path $node 'config\wazuh_cluster\wazuh_manager.conf'
 $config = [IO.File]::ReadAllText($configPath)
-[xml]$source = '<root>' + [IO.File]::ReadAllText("$PSScriptRoot\wazuh-config.xml") + '</root>'
+[xml]$source = '<root>' + [IO.File]::ReadAllText("$root\wazuh\ossec-integration.xml") + '</root>'
 if (!$config.Contains('<name>custom-ollama</name>')) {
     $position = $config.IndexOf('</ossec_config>')
     if ($position -lt 0) { throw 'Missing ossec_config end tag.' }

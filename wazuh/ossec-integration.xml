@@ -1,0 +1,13 @@
+<!-- Add these two blocks inside <ossec_config> in the manager's ossec.conf -->
+
+<integration>
+  <name>custom-ollama</name>
+  <hook_url>http://host.docker.internal:11434/api/generate</hook_url>
+  <level>7</level>
+  <alert_format>json</alert_format>
+</integration>
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/ossec/logs/ai_summaries.log</location>
+</localfile>

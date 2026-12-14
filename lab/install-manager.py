@@ -23,7 +23,7 @@ def replace_file(path, content, uid, group, mode):
 
 
 replace_file(integration, (source / integration.name).read_bytes(), 0, gid, 0o750)
-fragment = ET.fromstring("<root>" + (source / "wazuh-config.xml").read_text() + "</root>")
+fragment = ET.fromstring("<root>" + (source / "local_rules.xml").read_text() + "</root>")
 desired = fragment.find("group")
 rules = base / "etc/rules/local_rules.xml"
 parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))

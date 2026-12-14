@@ -1,8 +1,9 @@
 [CmdletBinding()]
 param([switch]$TearDown)
 $ErrorActionPreference = 'Stop'
-$node = Join-Path $PSScriptRoot 'wazuh-docker\single-node'
-$stack = @('compose','-p','ai-soc','-f',"$node\docker-compose.yml",'-f',"$node\docker-compose.override.yml")
+$root = Split-Path -Parent $PSScriptRoot
+$node = Join-Path $root 'wazuh-docker\single-node'
+$stack = @('compose','-p','ai-soc','-f',"$node\docker-compose.yml",'-f',"$PSScriptRoot\docker-compose.override.yml")
 $lab = @('compose','-p','ai-soc-lab','-f',"$PSScriptRoot\compose.lab.yml")
 if ($TearDown) {
     if ((Read-Host 'Delete both lab projects, named volumes, local lab images and stored alerts? Type DELETE') -cne 'DELETE') { return }

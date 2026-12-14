@@ -1,0 +1,17 @@
+<!-- Append to the manager's /var/ossec/etc/rules/local_rules.xml.
+     Both levels stay under the integration threshold (7), so summaries never
+     trigger another summary. 100201 fires instead of 100200 when the v1
+     integration flags watched words. -->
+
+<group name="ai_summary,">
+  <rule id="100200" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="integration">ollama</field>
+    <description>AI summary [$(severity)]: $(summary)</description>
+  </rule>
+  <rule id="100201" level="5">
+    <if_sid>100200</if_sid>
+    <field name="flags" type="pcre2">[A-Za-z]</field>
+    <description>AI summary FLAGGED: $(flags)</description>
+  </rule>
+</group>

@@ -1,7 +1,7 @@
 services:
   endpoint:
     build:
-      context: ./soc-lab
+      context: .
       target: endpoint
     hostname: endpoint1
     restart: "no"
@@ -10,7 +10,7 @@ services:
       - endpoint-logs:/var/log
   attacker:
     build:
-      context: ./soc-lab
+      context: .
       target: client
     command: ["sleep", "infinity"]
     restart: "no"

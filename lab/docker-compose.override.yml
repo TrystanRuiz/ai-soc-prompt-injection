@@ -1,0 +1,20 @@
+# Passed as the second -f file after wazuh-docker/single-node/docker-compose.yml,
+# so relative paths resolve from wazuh-docker/single-node.
+services:
+  wazuh.manager:
+    restart: "no"
+    ports: !reset []
+    volumes:
+      - ../build-docker-images/wazuh-manager/config/etc/cont-init.d/0-wazuh-init:/etc/cont-init.d/0-wazuh-init:ro
+      - ../../integration/custom-ollama.v1:/opt/ai-soc/custom-ollama:ro
+      - ../../fixtures/sample_alert.json:/opt/ai-soc/sample_alert.json:ro
+      - ../../fixtures/sample_injection.json:/opt/ai-soc/sample_injection.json:ro
+      - ../../wazuh/local_rules.xml:/opt/ai-soc/local_rules.xml:ro
+      - ../../lab/install-manager.py:/opt/ai-soc/install-manager.py:ro
+  wazuh.indexer:
+    restart: "no"
+    ports: !reset []
+  wazuh.dashboard:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:443:5601"
