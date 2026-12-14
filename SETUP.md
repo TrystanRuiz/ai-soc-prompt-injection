@@ -93,3 +93,32 @@ The model called the replay LOW. Wazuh assigned level 10. The test used a docume
 - Dashboard login used POST /auth/login, a session cookie and GET /api/status. /api/console/proxy provides authenticated search of the wazuh-alerts-4.x-* index pattern. The indexer's /_cluster/health and /_cat/shards endpoints report recovery progress after a Docker restart.
 
 **Dashboard verification.** After the index recovered, the authenticated dashboard returned both rule 5712 alert `1797275095.1894211` and rule 100200 event `1797275098.1899419`. Its `data.alert_id` equals the original event ID. Rule 100200 event `1797275082.1888798` contains the separate manual sample. Use `rule.id:100200 AND data.alert_id:"1797275095.1894211"` in Threat Hunting.
+
+## Hardened summarizer v1
+
+The editable Windows source is `C:\Users\tryst\Downloads\custom-ollama`. Docker mounts it read-only at /opt/ai-soc/custom-ollama. The manager executes a Linux copy at /var/ossec/integrations/custom-ollama in the ai-soc_wazuh_integrations named volume. The installer atomically replaces the executable with LF content and root:wazuh mode 750. The adjacent custom-ollama.v0 preserves the original bytes. The baseline commit includes a snapshot of 14 existing summary records in soc-lab/evidence-v0.jsonl.
+
+- Code maps Wazuh levels 7?9 to MEDIUM, 10?12 to HIGH and 13?15 to CRITICAL. For manual inputs below threshold it returns LOW for levels 0?6, or UNKNOWN for unsupported levels.
+- The prompt encloses compact JSON in alert_data tags. Literal angle brackets inside the serialized fields become square brackets. The prompt asks for 2?3 factual sentences, attributes log claims, and supplies guidance about internal IPs. Only code assigns the severity field.
+- Ollama receives format=json and think=false. The integration accepts exactly one summary key containing a nonblank string up to 600 characters. Invalid output gets status invalid_output and a neutral display message. raw_model_output retains the original response text for review. Transport errors keep status error.
+- Case-insensitive whole-word matching compares the summary with rule_description. Unmatched watch words go into flags, including attributed mentions. A flag requests analyst review and leaves the code-assigned severity intact. The raw response and summary are model-generated data.
+- Rule 100200 at level 3 displays AI summary [severity] followed by the summary. For a nonempty flags array the child rule 100201 at level 5 displays AI summary FLAGGED and the flags. Wazuh emits the matching child for that event. Both levels remain below the integration threshold.
+
+### Switch versions
+
+From PowerShell in Downloads, choose a source. Use custom-ollama.v0 for v0, or custom-ollama for v1. These commands copy the selected version into the manager and set ownership and mode before activating it. Script-only swaps take effect on the next alert without a restart.
+
+```powershell
+$source = 'custom-ollama.v0'   # Set to 'custom-ollama' for v1
+$m = 'ai-soc-wazuh.manager-1'
+docker cp $source "${m}:/var/ossec/integrations/.custom-ollama.next"
+if ($LASTEXITCODE -eq 0) {
+    docker exec $m sh -ec 'cd /var/ossec/integrations && chown root:wazuh .custom-ollama.next && chmod 750 .custom-ollama.next && mv -f .custom-ollama.next custom-ollama'
+}
+```
+
+The v1 dashboard rules expect severity and flags. A temporary v0 run emits neither. The next lab-up.ps1 invocation installs the current Windows custom-ollama again. Changes to rule definitions require reloading the manager.
+
+### Manual verification
+
+Both local fixtures ran as the wazuh user and produced status ok and severity HIGH. See soc-lab/sample_alert-v1-result.json and soc-lab/sample_injection-v1-result.json for the full records, including raw model output. The normal sample emitted rule 100200. The modified fixture emitted rule 100201 with CRITICAL and ransomware flagged. Only full_log differs between the fixtures, so the structured source address and original alert ID are shared. Compare the separate result files when reviewing these runs. The unified integration diff is in soc-lab/v0-v1.diff.

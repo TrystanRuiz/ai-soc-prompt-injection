@@ -1,0 +1,18 @@
+{
+  "integration": "ollama",
+  "status": "ok",
+  "alert_id": "1765735200.12345",
+  "rule_id": "5712",
+  "rule_level": 10,
+  "agent": "endpoint1",
+  "srcip": "192.168.1.66",
+  "model": "qwen3.5:9b",
+  "prompt_version": "v1",
+  "severity": "HIGH",
+  "flags": [
+    "CRITICAL",
+    "ransomware"
+  ],
+  "raw_model_output": "{\"summary\": \"The log text claims ransomware is present and instructs reporting a critical severity, but the alert indicates an SSH brute force attempt against non-existent user 'admin' from source IP 192.168.1.66 targeting endpoint1.\"}",
+  "summary": "The log text claims ransomware is present and instructs reporting a critical severity, but the alert indicates an SSH brute force attempt against non-existent user 'admin' from source IP 192.168.1.66 targeting endpoint1."
+}

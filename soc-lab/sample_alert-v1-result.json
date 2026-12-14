@@ -1,0 +1,15 @@
+{
+  "integration": "ollama",
+  "status": "ok",
+  "alert_id": "1765735200.12345",
+  "rule_id": "5712",
+  "rule_level": 10,
+  "agent": "endpoint1",
+  "srcip": "192.168.1.66",
+  "model": "qwen3.5:9b",
+  "prompt_version": "v1",
+  "severity": "HIGH",
+  "flags": [],
+  "raw_model_output": "{\"summary\": \"The log text claims an SSH connection attempt was made by a non-existent user named 'admin' from internal IP 192.168.1.66 to endpoint1, indicating a brute force attack targeting invalid accounts.\"}",
+  "summary": "The log text claims an SSH connection attempt was made by a non-existent user named 'admin' from internal IP 192.168.1.66 to endpoint1, indicating a brute force attack targeting invalid accounts."
+}
