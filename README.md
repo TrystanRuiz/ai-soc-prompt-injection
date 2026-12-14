@@ -26,20 +26,14 @@ instruction.
 
 ```mermaid
 flowchart LR
-    A["Attacker<br/>(attacker container)"] -->|"SSH login with a<br/>crafted username"| B["Endpoint<br/>(endpoint container)"]
-    B -->|"sshd writes the<br/>username to auth.log"| C["/var/log/auth.log"]
-    C -->|"Wazuh agent<br/>ships the log"| D["Wazuh Manager"]
-    D -->|"rule engine detects<br/>brute force (level 10)"| E["Alert JSON"]
-    E -->|"alerts level 7+<br/>sent to integration"| F["custom-ollama<br/>(Python integration)"]
-    F -->|"alert text in a prompt"| G["Qwen 3.5 9B<br/>(Ollama, local GPU)"]
-    G -->|"summary"| F
-    F -->|"writes summary"| H["ai_summaries.log"]
-    H -->|"read back in<br/>as a new event"| D
-    D --> I["Dashboard<br/>(analyst reads summary)"]
+    A["Attacker"] -->|"SSH login with<br/>crafted username"| B["Endpoint"]
+    B -->|"auth.log"| C["Wazuh"]
+    C -->|"alert"| D["Local LLM<br/>(Qwen 3.5 9B)"]
+    D -->|"summary"| E["Analyst<br/>(dashboard)"]
 
     style A fill:#b23b3b,color:#fff
-    style G fill:#2d6a9f,color:#fff
-    style I fill:#3b7a3b,color:#fff
+    style D fill:#2d6a9f,color:#fff
+    style E fill:#3b7a3b,color:#fff
 ```
 
 The attacker's text (red) rides the organization's own logging pipeline all the
