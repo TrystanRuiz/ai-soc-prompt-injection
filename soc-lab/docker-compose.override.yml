@@ -1,0 +1,17 @@
+services:
+  wazuh.manager:
+    restart: "no"
+    ports: !reset []
+    volumes:
+      - ../build-docker-images/wazuh-manager/config/etc/cont-init.d/0-wazuh-init:/etc/cont-init.d/0-wazuh-init:ro
+      - ../../custom-ollama:/opt/ai-soc/custom-ollama:ro
+      - ../../sample_alert.json:/opt/ai-soc/sample_alert.json:ro
+      - ../../wazuh-config.xml:/opt/ai-soc/wazuh-config.xml:ro
+      - ../../soc-lab/install-manager.py:/opt/ai-soc/install-manager.py:ro
+  wazuh.indexer:
+    restart: "no"
+    ports: !reset []
+  wazuh.dashboard:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:443:5601"

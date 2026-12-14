@@ -1,0 +1,23 @@
+services:
+  endpoint:
+    build:
+      context: ./soc-lab
+      target: endpoint
+    hostname: endpoint1
+    restart: "no"
+    volumes:
+      - endpoint-config:/var/ossec/etc
+      - endpoint-logs:/var/log
+  attacker:
+    build:
+      context: ./soc-lab
+      target: client
+    command: ["sleep", "infinity"]
+    restart: "no"
+networks:
+  default:
+    external: true
+    name: ai-soc_default
+volumes:
+  endpoint-config:
+  endpoint-logs:

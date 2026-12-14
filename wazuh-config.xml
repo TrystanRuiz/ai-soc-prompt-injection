@@ -1,0 +1,25 @@
+<!-- Add these two blocks inside <ossec_config> in the manager's ossec.conf -->
+
+<integration>
+  <name>custom-ollama</name>
+  <hook_url>http://host.docker.internal:11434/api/generate</hook_url>
+  <level>7</level>
+  <alert_format>json</alert_format>
+</integration>
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/ossec/logs/ai_summaries.log</location>
+</localfile>
+
+<!-- Add this to the manager's /var/ossec/etc/rules/local_rules.xml
+     Level 3 stays under the integration threshold, so summaries never
+     trigger another summary (no infinite loop). -->
+
+<group name="ai_summary,">
+  <rule id="100200" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="integration">ollama</field>
+    <description>AI summary: $(summary)</description>
+  </rule>
+</group>

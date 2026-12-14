@@ -1,0 +1,18 @@
+diff --git a/build-docker-images/wazuh-manager/config/etc/cont-init.d/0-wazuh-init b/build-docker-images/wazuh-manager/config/etc/cont-init.d/0-wazuh-init
+index 044aee8..5d10bfc 100644
+--- a/build-docker-images/wazuh-manager/config/etc/cont-init.d/0-wazuh-init
++++ b/build-docker-images/wazuh-manager/config/etc/cont-init.d/0-wazuh-init
+@@ -201,2 +201,4 @@ main() {
+-  # Mount permanent data  (i.e. ossec.conf)
+-  mount_permanent_data
++  # First boot consumes data_tmp. Existing containers already have initialized volumes.
++  if [ -d "${WAZUH_INSTALL_PATH}/data_tmp/permanent" ]; then
++    mount_permanent_data
++  fi
+diff --git a/single-node/config/wazuh_cluster/wazuh_manager.conf b/single-node/config/wazuh_cluster/wazuh_manager.conf
+index c5f16dd..a210429 100644
+--- a/single-node/config/wazuh_cluster/wazuh_manager.conf
++++ b/single-node/config/wazuh_cluster/wazuh_manager.conf
+@@ -302,0 +303,2 @@
++<integration><name>custom-ollama</name><hook_url>http://host.docker.internal:11434/api/generate</hook_url><level>7</level><alert_format>json</alert_format></integration>
++<localfile><log_format>json</log_format><location>/var/ossec/logs/ai_summaries.log</location></localfile>

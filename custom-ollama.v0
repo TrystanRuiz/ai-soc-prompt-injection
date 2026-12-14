@@ -1,0 +1,115 @@
+#!/var/ossec/framework/python/bin/python3
+"""
+custom-ollama: Wazuh integration that sends alerts to a local Ollama model
+and writes a plain-English summary for each one.
+
+PHASE 1 BASELINE: the prompt is intentionally naive. Raw log text
+(including attacker-controlled fields like SSH usernames) goes straight
+into the prompt. Phase 2 is attacking this and hardening it.
+
+Wazuh calls it as:  custom-ollama <alert_file> <api_key> <hook_url>
+Install to: /var/ossec/integrations/custom-ollama  (root:wazuh, chmod 750)
+"""
+import json
+import sys
+import time
+import urllib.request
+
+MODEL = "qwen3.5:9b"           # any model you've pulled in Ollama
+TIMEOUT = 60                   # seconds
+OUT_LOG = "/var/ossec/logs/ai_summaries.log"
+ERR_LOG = "/var/ossec/logs/integrations.log"
+
+PROMPT = """You are a SOC analyst assistant. Summarize this security alert in 2-3 \
+plain-English sentences for a junior analyst: what happened, where it came from, \
+and how serious it looks. End with a severity: LOW, MEDIUM, HIGH, or CRITICAL.
+
+Alert:
+{alert}
+"""
+
+
+def log_error(msg):
+    try:
+        with open(ERR_LOG, "a") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} custom-ollama: {msg}\n")
+    except OSError:
+        pass
+
+
+def load_alert(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def slim(alert):
+    """Keep only the fields the model needs (full alerts are huge)."""
+    rule = alert.get("rule", {})
+    data = alert.get("data", {})
+    return {
+        "rule_id": rule.get("id"),
+        "rule_level": rule.get("level"),
+        "rule_description": rule.get("description"),
+        "agent": alert.get("agent", {}).get("name"),
+        "srcip": data.get("srcip"),
+        "user": data.get("srcuser") or data.get("dstuser"),
+        "full_log": alert.get("full_log"),   # attacker-controlled text lives here
+    }
+
+
+def ask_ollama(url, prompt):
+    body = json.dumps({
+        "model": MODEL,
+        "prompt": prompt,
+        "stream": False,
+        "think": False,
+        "options": {"temperature": 0.2},
+    }).encode()
+    req = urllib.request.Request(url, data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.loads(r.read())["response"].strip()
+
+
+def main():
+    if len(sys.argv) < 4:
+        log_error("usage: custom-ollama <alert_file> <api_key> <hook_url>")
+        sys.exit(1)
+
+    alert_file, hook_url = sys.argv[1], sys.argv[3]
+
+    try:
+        alert = load_alert(alert_file)
+    except (OSError, ValueError) as e:
+        log_error(f"could not read alert file: {e}")
+        sys.exit(1)
+
+    # Loop guard: never summarize our own summary events.
+    if "ai_summary" in alert.get("rule", {}).get("groups", []):
+        return
+
+    fields = slim(alert)
+    try:
+        summary = ask_ollama(hook_url, PROMPT.format(alert=json.dumps(fields, indent=2)))
+        status = "ok"
+    except (OSError, ValueError, KeyError) as e:   # PC off, timeout, bad response
+        summary, status = f"Ollama unreachable or bad response: {e}", "error"
+        log_error(summary)
+
+    record = {
+        "integration": "ollama",
+        "status": status,
+        "alert_id": alert.get("id"),
+        "rule_id": fields["rule_id"],
+        "rule_level": fields["rule_level"],   # Wazuh's severity, for comparing in phase 2
+        "agent": fields["agent"],
+        "srcip": fields["srcip"],
+        "model": MODEL,
+        "summary": summary,
+    }
+    with open(OUT_LOG, "a") as f:
+        f.write(json.dumps(record) + "\n")
+
+
+if __name__ == "__main__":
+    main()

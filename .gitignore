@@ -1,0 +1,23 @@
+/*
+!/custom-ollama
+!/custom-ollama.v0
+!/SETUP.md
+!/CLAUDE-HANDOFF.md
+!/ai-soc-setup-prompt.md
+!/compose.lab.yml
+!/lab-up.ps1
+!/lab-down.ps1
+!/Start SOC Lab.cmd
+!/sample_alert.json
+!/sample_injection.json
+!/wazuh-config.xml
+!/.gitignore
+!/.gitattributes
+!/soc-lab/
+.env
+.env.*
+*.env
+*.pem
+*.key
+__pycache__/
+/dashboard-credentials.local.md
